@@ -1,0 +1,45 @@
+Objetivo: Definir as responsabilidades dos Cubits e levantar alguns pontos de atenção pra implementação.
+
+Com os repositories implementados e testados, vamos partir pras ViewModels. Teremos dois Cubits, um pra autenticação e outro pra produtos.
+
+AuthCubit
+
+Pra autenticação precisamos representar quatro estados:
+
+- Inicial
+- Processando login
+- Sucesso
+- Erro
+
+Durante o processamento vou desabilitar o botão de login na view, mas quero ter essa mesma garantia no Cubit. Se já temos um login sendo processado, não faz sentido iniciar outro.
+
+ProductsCubit
+
+No catálogo temos um pouco mais de coisa pra gerenciar:
+
+- Recuperação do usuário
+- Carregamento dos produtos
+- Carregamento das categorias
+- Paginação
+- Filtragem por categoria
+
+Os produtos e as categorias não dependem um do outro pra serem recuperados, então posso fazer as duas requisições simultaneamente.
+
+Vou separar os estados de carregamento e erro dessas operações, pois mesmo que eu não consiga recuperar as categorias, ainda posso exibir os produtos pro usuário.
+
+Pra paginação preciso tomar alguns cuidados:
+
+- Não requisitar a próxima página enquanto já temos uma página sendo carregada.
+- Não continuar fazendo requisições se já recuperamos todos os produtos.
+- Atualizar os parâmetros de paginação somente após uma requisição bem-sucedida.
+- Manter os produtos já recuperados caso ocorra um erro ao paginar.
+
+E se o usuário trocar de categoria enquanto temos uma requisição em andamento? Existe a possibilidade de recebermos a resposta da categoria anterior depois da resposta da categoria que acabamos de selecionar.
+
+Poderia cancelar a requisição anterior, mas não quero levar uma dependência do Dio pro Cubit pra fazer isso.
+
+Uma alternativa é trabalhar com um identificador de carregamento no próprio Cubit. Sempre que trocar a categoria, altero esse identificador e reinicio a paginação. Quando receber o retorno de uma requisição, verifico se o identificador continua sendo o mesmo. Caso contrário, ignoro o retorno, seja de sucesso ou erro.
+
+Outro cuidado que preciso tomar é utilizar o estado atual do Cubit ao receber o retorno de uma requisição. Enquanto aguardo os produtos, por exemplo, posso ter recebido as categorias e atualizado o estado. Se utilizar uma referência do estado anterior à requisição, posso perder esses dados.
+
+Também existe a possibilidade de o Cubit ser descartado enquanto aguarda uma requisição. Preciso verificar se ele ainda está ativo antes de emitir um novo estado.

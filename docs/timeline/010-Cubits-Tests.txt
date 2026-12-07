@@ -1,0 +1,25 @@
+Objetivo: Validar o comportamento das ViewModels através de testes unitários.
+
+Vou seguir a mesma estratégia que utilizei nos testes dos repositories, mas dessa vez mockando os próprios repositories e validando os estados emitidos pelos Cubits.
+
+Pra autenticação temos poucos cenários:
+
+- Login com sucesso
+- Login com erro
+- Tentativa de login enquanto outro login está sendo processado
+
+Já pra produtos, além dos cenários de sucesso e erro ao recuperar os dados, quero validar alguns comportamentos da paginação:
+
+- Acumular os produtos ao carregar novas páginas.
+- Manter os produtos e os parâmetros de paginação caso uma requisição falhe.
+- Não requisitar a mesma página duas vezes simultaneamente.
+- Não continuar paginando se já recuperamos todos os produtos.
+- Reiniciar a paginação ao trocar de categoria.
+
+No documento anterior levantei algumas preocupações com concorrência. Quero simular esses cenários nos testes.
+
+Pra validar a troca de categoria, posso disparar dois carregamentos de categorias diferentes e controlar a ordem em que o repository retorna os dados. Mesmo que a resposta da primeira categoria chegue por último, preciso garantir que ela não altere o estado.
+
+Posso fazer algo semelhante com o carregamento dos produtos e das categorias. Independente da ordem em que as requisições terminarem, preciso ter ambos os dados no estado final.
+
+Também vou testar o que acontece quando descarto o Cubit antes do retorno de uma requisição.
