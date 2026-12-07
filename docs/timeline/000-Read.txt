@@ -1,0 +1,9 @@
+Objetivo: Explicar como funcionam os documentos de timeline.
+
+Os documentos de timeline são uma convenção minha que adoto durante o desenvolvimento de projetos. Geralmente faço esses registros em papel ou em um bloco de notas no computador, mas neste projeto decidi compartilhá-los por considerar que meu processo de raciocínio, investigação e desenvolvimento pode ter algum valor na avaliação.
+
+Os documentos são nomeados seguindo uma sequência numérica (000, 001, 002 em diante), acompanhada de um título simples.
+
+Cada documento começa com um cabeçalho que esclarece seu objetivo. O restante não segue uma estrutura fixa, pois representa minhas linhas de raciocínio durante o desenvolvimento.
+
+Algumas decisões podem ser reavaliadas em documentos posteriores, já que esses registros são feitos conforme avanço no projeto.

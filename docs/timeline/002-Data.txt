@@ -1,0 +1,123 @@
+Objetivo: Investigar as respostas para as rotas que retornarão os dados que preciso. De acordo com o escopo do projeto, aqui vou consumir duas rotas, uma de produtos e outra de categorias.
+
+----------
+
+Fazendo a requisição em /products, sem autenticação, recebo status 200, com a resposta
+
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "Essence Mascara Lash Princess",
+      "description": "The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects. Achieve dramatic lashes with this long-lasting and cruelty-free formula.",
+      "category": "beauty",
+      "price": 9.99,
+      "discountPercentage": 10.48,
+      "rating": 2.56,
+      "stock": 99,
+      "tags": [
+        "beauty",
+        "mascara"
+      ],
+      "brand": "Essence",
+      "sku": "BEA-ESS-ESS-001",
+      "weight": 4,
+      "dimensions": {
+        "width": 15.14,
+        "height": 13.08,
+        "depth": 22.99
+      },
+      "warrantyInformation": "1 week warranty",
+      "shippingInformation": "Ships in 3-5 business days",
+      "availabilityStatus": "In Stock",
+      "reviews": [
+        {
+          "rating": 3,
+          "comment": "Would not recommend!",
+          "date": "2025-04-30T09:41:02.053Z",
+          "reviewerName": "Eleanor Collins",
+          "reviewerEmail": "eleanor.collins@x.dummyjson.com"
+        },
+        {
+          "rating": 4,
+          "comment": "Very satisfied!",
+          "date": "2025-04-30T09:41:02.053Z",
+          "reviewerName": "Lucas Gordon",
+          "reviewerEmail": "lucas.gordon@x.dummyjson.com"
+        },
+        {
+          "rating": 5,
+          "comment": "Highly impressed!",
+          "date": "2025-04-30T09:41:02.053Z",
+          "reviewerName": "Eleanor Collins",
+          "reviewerEmail": "eleanor.collins@x.dummyjson.com"
+        }
+      ],
+      "returnPolicy": "No return policy",
+      "minimumOrderQuantity": 48,
+      "meta": {
+        "createdAt": "2025-10-09T14:47:01.588Z",
+        "updatedAt": "2026-05-23T11:27:41.868Z",
+        "barcode": "5784719087687",
+        "qrCode": "https://cdn.dummyjson.com/public/qr-code.png"
+      },
+      "images": [
+        "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/1.webp"
+      ],
+      "thumbnail": "https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp"
+    },
+      ...
+  ],
+  "total": 194,
+  "skip": 0,
+  "limit": 30
+}
+
+Fazendo a requisição em /products/category-list recebo status 200, com o corpo:
+[
+  "beauty",
+  "fragrances",
+  "furniture",
+  ...
+]
+
+Para filtrar produtos por categoria, preciso fazer requisição na rota /products/category/{category}. A resposta segue o mesmo contrato da requisição em /products.
+
+Para ordenar a resposta por título do produto, uso o query param sortBy com o valor title e order asc (ascendente).
+
+Para realizar a navegação entre páginas de produtos, basta adicionar os query params skip e limit na url. limit é o limite de itens que serão retornados em uma mesma lista e skip é a quantidade de itens que vamos pular na lista, onde será retornado apenas produtos após o número definido em skip. Usaremos isso pra estabelecer nosso padrão de paginação por contrato.
+
+A última rota que precisamos explorar é /products/{id}, que vai nos retornar um produto.
+Fazendo a requisição na rota /products/1, recebo status 200. O corpo é o mesmo de um item individual da lista de "products" presente na resposta da rota /products.
+
+Já fazendo a requisição em /products/234234, recebo status 404 com o corpo:
+{
+  "message": "Product with id '234234' not found"
+}
+Confirmando mais uma vez o padrão de erros que já investigamos no documento 001.
+
+Daqui podemos estabelecer alguns contratos
+
+Em produto temos bastante propriedades vindas da API. O escopo do projeto pede para exibir imagem, os campos title e price. Assim podemos ter um contrato simplificado como:
+
+Product {
+  int id;
+  string title;
+  double price;
+  string thumbnail
+  List<String> images;
+
+  // O escopo pede para exibir a imagem do produto, o campo thumbnail já é suficiente para isso. Adicionei o campo images pois pretendo exibir as imagens também em carrosel na tela do produto.
+}
+
+Na minha avaliação, categorias não precisa de um contrato específico, é apenas uma lista de string. Mas vou avaliar como será feita essa implementação e em breve atualizar esse documento.
+
+Para paginação é podemos utilizar algo como:
+
+PaginatedResponse<T> {
+  List<T> items;
+  int skip;
+  int limit;
+
+  // Estou utilizando o tipo genérico T para deixar a classe reutilizável. Apesar de que nesse projeto o único tipo paginado é Product, gosto de deixar a classe a prova de futuro e bem estruturada, deixando claro sua resposabilidade. Avaliando os custos disso, são baixos.
+}

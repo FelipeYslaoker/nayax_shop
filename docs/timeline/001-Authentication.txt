@@ -1,0 +1,188 @@
+Vou implementar a prova Flutter Desenvolvedor Mobile da Nayax. Analisando os requisitos, vejo que o escopo cobre:
+
+- Autenticação: Login com nome de usuário e senha e validações. O escopo não pede explicitamente persistência de sessão. Eu poderia implementar como algo adicional, mas vou tratar esse projeto como uma entrega para um cliente e entregar o escopo que pede.
+
+- Catálogo de produtos com filtros por categoria e paginação infinita.
+
+Objetivo: Não fugir do escopo definido, mas adotar de forma justificada algumas decisões de arquitetura que deixem o projeto mais consistente.
+
+------------------------
+
+Antes de começar o desenvolvimento preciso saber quais são os retornos da API para desenvolver os contratos. Para isso vou usar o site https://httpie.io/app para realizar as requisições, pela velocidade de já fazer a primeira requisição sem precisar instalar nada.
+
+primeiro testo as rotas da API https://dummyjson.com/.
+
+enviar o post em /user/login sem as credenciais, retorna status 400 com o corpo:
+{
+  "message": "Username and password required"
+}
+
+Enviando credenciais incorretas, como:
+{
+  "username": "emilys",
+  "password": "incorrect_password"
+}
+
+recebo status 400, com o corpo:
+{
+  "message": "Invalid credentials"
+}
+
+já enviando com as credenciais corretas, como:
+{
+  "username": "emilys",
+  "password": "emilyspass"
+}
+
+recebo status 200, com o corpo:
+{
+  "accessToken": "**********",
+  "refreshToken": "**********",
+  "id": 1,
+  "username": "emilys",
+  "email": "emily.johnson@x.dummyjson.com",
+  "firstName": "Emily",
+  "lastName": "Johnson",
+  "gender": "female",
+  "image": "https://dummyjson.com/icon/emilys/128"
+}
+
+Além dos dados do usuário no corpo, temos os tokens jwt, tanto o token de acesso quanto o refresh token. Isso poderia ser usado para persistência da sessão, caso eu fosse implementar.
+
+Apesar da decisão de não implementar persistência, vou continuar investigando a API para validar se essa pode ser uma possibilidade no futuro.
+
+Se eu fizer um get na rota /user, eu recebo status 200, com todos os usuários. Essa requisição foi um chute apenas. Vou acessar a documentação para observar as rotas fornecidas e se tem alguma rota específica pra retornar o usuário autenticado.
+
+Perfeito. Acessando a rota /auth/me e passando o jwt token nos headers, eu obtenho o retorno 200 com o corpo
+
+{
+  "id": 1,
+  "firstName": "Emily",
+  "lastName": "Johnson",
+  "maidenName": "Smith",
+  "age": 29,
+  "gender": "female",
+  "email": "emily.johnson@x.dummyjson.com",
+  "phone": "+81 965-431-3024",
+  "username": "emilys",
+  "password": "emilyspass",
+  "birthDate": "1996-5-30",
+  "image": "https://dummyjson.com/icon/emilys/128",
+  "bloodGroup": "O-",
+  "height": 193.24,
+  "weight": 63.16,
+  "eyeColor": "Green",
+  "hair": {
+    "color": "Brown",
+    "type": "Curly"
+  },
+  "ip": "42.48.100.32",
+  "address": {
+    "address": "626 Main Street",
+    "city": "Phoenix",
+    "state": "Mississippi",
+    "stateCode": "MS",
+    "postalCode": "29112",
+    "coordinates": {
+      "lat": -77.16213,
+      "lng": -92.084824
+    },
+    "country": "United States"
+  },
+  "macAddress": "47:fa:41:18:ec:eb",
+  "university": "University of Wisconsin--Madison",
+  "bank": {
+    "cardExpire": "05/28",
+    "cardNumber": "3693233511855044",
+    "cardType": "Diners Club International",
+    "currency": "GBP",
+    "iban": "GB74MH2UZLR9TRPHYNU8F8"
+  },
+  "company": {
+    "department": "Engineering",
+    "name": "Dooley, Kozey and Cronin",
+    "title": "Sales Manager",
+    "address": {
+      "address": "263 Tenth Street",
+      "city": "San Francisco",
+      "state": "Wisconsin",
+      "stateCode": "WI",
+      "postalCode": "37657",
+      "coordinates": {
+        "lat": 71.814525,
+        "lng": -161.150263
+      },
+      "country": "United States"
+    }
+  },
+  "ein": "977-175",
+  "ssn": "900-590-289",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.93 Safari/537.36",
+  "crypto": {
+    "coin": "Bitcoin",
+    "wallet": "0xb9fc2fe63b2a6c003f1c324c3bfa53259162181a",
+    "network": "Ethereum (ERC20)"
+  },
+  "role": "admin"
+}
+
+Exatamente o usuário o qual fiz login anteriormente.
+
+Agora eu quero saber como é o retorno da rota quando eu estiver com o token expirado, entretanto a documentação não especifica como é o retorno da requisição em caso de token expirado. Felizmente, segundo a documentação em https://dummyjson.com/docs/auth#auth-login eu posso enviar o parâmetro expiresInMins, que é o tempo de expiração do token, passando 1 e aguardando um minuto, fazendo a requisição em /auth/me com o jwt token expirado, eu recebo status 401, com o corpo:
+{
+  "message": "Token Expired!"
+}
+
+Com o token expirado, preciso validar se é possível recuperar a sessão a partir do refreshToken
+
+Enviando uma requisição POST na rota /auth/refresh, passando no body o refreshToken, recebo status 200 com a resposta
+
+{
+  "accessToken": "*****",
+  "refreshToken": "*****"
+}
+
+Validando o novo token na rota /auth/me, recebo status 200 com os dados do usuário.
+
+Assim concluo que é possível fazer um fluxo de autenticação de ponta a ponta usando a API do DummyJson.
+
+Caso fossemos persistir a sessão precisaríamos armazenar esses tokens de forma segura. Uma das alternativas é usar a lib flutter_secure_storage, que usa o keyring do sistema para armazenar dados de forma segura.
+
+O Fluxo seria:
+
+- O usuário faz login com email e senha
+- O aplicativo faz as validações e se corretas as credenciais, armazena os tokens de forma segura e recupera o usuário a partir de uma requisição em /auth/me
+- Se o usuário reiniciar o aplicativo, na inicialização, utilizar o token jwt para fazer requisição em /auth/me para recuperar os dados do usuário.
+- Se o token estiver expirado, fazer requisição em /auth/refresh para recuperar a sessão.
+- Como fallback, mandar o usuário para a tela de login.
+
+------------------------
+
+Conclusões
+
+- A API suporta um fluxo completo de autenticação com persistência de sessão. Isso abre possibilidades para implementação futura.
+
+- A partir dessa investigação já podemos achar alguns padrões e estabelecer os primeiros contratos.
+
+Para o usuário, temos bastante dados disponíveis através de /auth/me, mas como não vamos persistir sessão, maior parte dessa estrutura não vamos usar. Utilizando os dados retornados no POST /user/login, temos o contrato de usuário.
+
+(os contratos serão escritos em pseudo-código, pois servem apenas para visualizar.)
+
+User {
+  int id,
+  string username,
+  string email,
+  string firstName,
+  string lastName,
+  string gender,
+  string profileImage,
+
+  // Nesse contrato tomei a liberdade de alternar a propriedade `image` para `profileImage`, por não achar a propriedade original tão descritiva. Farei o tratamento disso na serialização.
+}
+
+Erros
+Outro tipo de contrato que já podemos estabelecer são dos erros retornados pela API. Durante a investigação o padrão ficou bem claro, sendo:
+{
+  "message": "mensagem de erro"
+}
+- Ainda vou definir como vou fazer o tratamento de erros no aplicativo e investigar em outras rotas se esse é realmente um padrão global de erros, já que até o momento não encontrei na documentação o formato padrão ou se há um formato padrão.
