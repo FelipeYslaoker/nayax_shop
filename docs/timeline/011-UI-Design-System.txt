@@ -1,0 +1,14 @@
+Objetivo: Definir a identidade visual do aplicativo e algumas padronizações pra implementação das interfaces.
+
+Desenvolvi em conjunto com o ChatGPT o protótipo visual do aplicativo e as paletas de cores pros temas light e dark. A ideia é aproveitar a estrutura das páginas, sem necessariamente seguir o protótipo à risca.
+
+Pra implementação das interfaces, defini a seguinte estrutura:
+
+- ColorScheme: definição das cores de cada tema, utilizando a estrutura que o próprio Flutter oferece.
+- AppRadius: padronização dos raios de borda.
+- AppSpacing: padronização dos espaçamentos.
+- AppTheme: definição dos temas light e dark e personalização de alguns componentes do Material.
+
+Na definição dos valores do AppRadius e AppSpacing, decidi trabalhar exclusivamente com múltiplos de 4. Já havia observado esse padrão em outras bibliotecas visuais e, pesquisando um pouco, descobri que é uma prática utilizada em vários design systems, conhecida como 4-point grid.
+
+Vou utilizar o Theme.of(context) pra acessar essas configurações. Pra facilitar o acesso aos valores nas interfaces, vou criar algumas extensões que me permitam utilizar context.themeData.[property].
