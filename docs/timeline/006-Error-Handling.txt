@@ -1,0 +1,28 @@
+Objetivo: Definir como vou tratar os erros nos repositories.
+
+Durante as investigações da API nos documentos 001 e 002, identifiquei um padrão nas respostas de erro:
+
+{
+  "message": "mensagem de erro"
+}
+
+Podemos aproveitar a própria mensagem da API pra dar um retorno ao usuário. Mas e quando não temos uma resposta, como em um erro de conexão ou timeout?
+
+O Dio já nos permite identificar esses tipos de falhas através da DioException.
+
+Como vou precisar fazer esse mesmo tratamento nos dois repositories, vou centralizar a lógica em uma classe que vou chamar de ErrorMapper.
+
+A ideia é capturar os erros nos repositories, passar pelo mapper e lançar um ErrorResponse. Assim as ViewModels trabalham com um único tipo de erro, sem precisar conhecer o Dio.
+
+Pra definir qual mensagem vamos utilizar, penso no seguinte fluxo:
+
+- Se já for um ErrorResponse, mantenho o erro original.
+- Se for uma DioException com uma mensagem válida no corpo da resposta, utilizo a mensagem da API.
+- Se não tiver uma mensagem na resposta, utilizo o tipo da DioException pra identificar a falha e definir uma mensagem.
+- Se não conseguir identificar o erro ou for uma exceção inesperada, utilizo uma mensagem genérica.
+
+Esse tratamento também vai cobrir possíveis erros na conversão dos dados nos repositories.
+
+A mensagem que vou exibir pro usuário não necessariamente é suficiente pra investigar o que aconteceu. Vou aproveitar o ErrorMapper pra registrar nos logs qual operação falhou, as informações disponíveis sobre o erro e a stack trace original.
+
+Não vou registrar os corpos das requisições e respostas, nem informações de autenticação, pois podemos ter senhas e tokens nesses dados.

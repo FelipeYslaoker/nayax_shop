@@ -1,0 +1,47 @@
+Objetivo: Definir a arquitetura do projeto analisando as alternativas.
+
+O Nayax Shop é uma aplicação relativamente simples, mas temos como requisito os testes unitários. Preciso considerar isso na escolha da arquitetura pra conseguir testar os componentes do aplicativo de forma isolada.
+
+Analisando as regras de negócio que temos, não vejo necessidade de uma camada de domínio independente com casos de uso. Teríamos uma camada a mais pra implementar e manter sem ter regras de negócio que justifiquem sua existência.
+
+Tanto MVC quanto MVVM atenderiam ao projeto, mas optei pelo MVVM por considerar interessante centralizar a lógica de apresentação e o gerenciamento de estado nas ViewModels, deixando os widgets responsáveis por interpretar esses estados e construir a interface.
+
+Vou separar os contratos dos repositories de suas implementações pra que as ViewModels não precisem conhecer como os dados são recuperados. Essa separação também está alinhada com as recomendações de arquitetura do Flutter (https://docs.flutter.dev/app-architecture/recommendations).
+
+Navegação
+
+Uma alternativa seria utilizar o GoRouter, onde poderia centralizar as rotas e trabalhar com redirecionamentos baseados no estado de autenticação.
+
+Mas o que precisamos nesse projeto?
+
+- Navegar da tela de login para o catálogo.
+- Navegar entre o catálogo e os detalhes do produto.
+- Voltar para a tela anterior.
+
+Não temos requisitos de deep linking e nem vamos persistir a sessão, conforme definido no documento 001-Authentication.
+
+O Navigator do Flutter já atende a essas necessidades. Caso identifique alguma limitação durante o desenvolvimento, posso reavaliar essa escolha.
+
+Gerenciamento de estado
+
+Apesar de termos poucas telas, no catálogo vamos precisar gerenciar algumas coisas simultaneamente:
+
+- Carregamento dos produtos e categorias
+- Paginação
+- Filtragem
+- Tratamento de erros
+- Concorrência entre requisições
+
+O ChangeNotifier atenderia ao projeto e dispensaria uma dependência pra gerenciamento de estado. Outra alternativa é utilizar o ecossistema do Bloc.
+
+Nesse projeto acho interessante trabalhar com estados imutáveis. Na troca de categoria, por exemplo, precisamos alterar a categoria selecionada, limpar os produtos e reiniciar a paginação. Podemos fazer essas alterações em uma única emissão de estado.
+
+Também me interessa ter acesso às transições de estado através de uma stream. Nos testes consigo validar toda a sequência de estados emitidos durante uma operação.
+
+Dentro do ecossistema do Bloc temos duas alternativas, Bloc e Cubit.
+
+O Bloc trabalha com eventos e nos permite definir como serão processados, inclusive em cenários de concorrência. Mas as interações que temos nesse aplicativo podem ser representadas diretamente por métodos das ViewModels. O Cubit me parece mais simples de implementar e consigo controlar a concorrência sem precisar trabalhar com eventos.
+
+Pra disponibilizar as dependências poderia utilizar o Provider ou fazer a composição manualmente, mas o próprio flutter_bloc oferece o RepositoryProvider e o BlocProvider.
+
+Vou utilizar o Cubit pra implementar as ViewModels, fazer a injeção das dependências por construtor e disponibilizar as instâncias na árvore de widgets através dos providers do flutter_bloc.

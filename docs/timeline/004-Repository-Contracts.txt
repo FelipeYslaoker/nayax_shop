@@ -1,0 +1,43 @@
+Objetivo: Definir os contratos dos repositories.
+
+Com os modelos de Product e User definidos nos documentos anteriores, já podemos estabelecer os contratos.
+
+Teremos dois repositories, um pra autenticação e outro pra produtos.
+
+Autenticação (AuthRepository)
+
+O fluxo de autenticação do aplicativo é bastante simples:
+
+- Login com usuário e senha
+- Recuperação do usuário na tela de catálogo pra exibir no drawer
+
+Considerando isso, adotaria dois métodos:
+
+- Future<User> login({required String username, required String password})
+- Future<User?> getUser()
+
+Ainda não defini como vou recuperar o usuário no módulo de produtos. Posso utilizar o próprio retorno do login e passar o usuário via parâmetro na navegação ou recuperá-lo através do getUser.
+
+Como o custo de implementar o getUser é baixo, vou manter os dois métodos no contrato e tomar essa decisão durante a implementação.
+
+Produtos (ProductsRepository)
+
+Pra produtos precisamos de duas coisas:
+
+- Recuperar os produtos de forma paginada
+- Recuperar as categorias pra utilizar como filtro
+
+O escopo pede que os produtos sejam ordenados pelo título em ordem crescente. Como o usuário não terá a opção de alterar a ordenação, vou utilizar sortBy=title e order=asc diretamente na requisição, sem disponibilizar essa configuração no contrato.
+
+Já temos o modelo de paginação definido no documento 002, que será utilizado como retorno do getProducts.
+
+O parâmetro de categoria será opcional. Caso não seja informado, recuperamos os produtos sem filtrar por categoria.
+
+Os métodos seriam:
+
+- Future<PaginatedResponse<Product>> getProducts({
+    required int skip,
+    required int limit,
+    String? category,
+  })
+- Future<List<String>> getCategories()

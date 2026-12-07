@@ -1,0 +1,11 @@
+Objetivo: Definir qual biblioteca vou utilizar pra comunicação com a API.
+
+Já tenho experiência tanto com o http quanto com o Dio e poderia utilizar qualquer uma das duas nesse projeto.
+
+Alguns recursos do Dio vão facilitar a implementação dos repositories:
+
+- Serialização e desserialização automática de JSON.
+- Configuração de baseUrl e timeouts diretamente na instância.
+- Identificação de diferentes tipos de falhas através da DioException, como erros de conexão e timeouts.
+
+Utilizando o http, teria que implementar parte dessas coisas manualmente. Por isso vou utilizar o Dio.
