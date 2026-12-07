@@ -1,0 +1,21 @@
+Objetivo: Definir as ferramentas e a estratégia que vou utilizar nos testes unitários.
+
+Pra escrever os testes vou utilizar o flutter_test. Também vou precisar mockar algumas dependências, como o Dio e os repositories. Pra isso vou utilizar o Mocktail.
+
+Vou agrupar os testes por classe e, onde fizer sentido, por método.
+
+Pra organização dos testes vou utilizar:
+
+- AAA (Arrange, Act, Assert): separar a preparação do teste, a execução e a validação do resultado.
+- Fixtures: armazenar exemplos de respostas JSON da API em arquivos separados, pra não ter que declarar essas estruturas dentro dos próprios testes.
+
+Pra definir o que testar, quero considerar principalmente as responsabilidades de cada classe e o impacto de uma falha no seu comportamento.
+
+Já consigo identificar alguns pontos que fazem sentido testar:
+
+- Conversão dos dados da API
+- Comportamento dos repositories
+- Transições de estado das ViewModels
+- Paginação, filtragem e concorrência
+
+Vou levantar os cenários específicos conforme avançar na implementação de cada camada.

@@ -1,0 +1,27 @@
+Objetivo: Validar o comportamento dos repositories antes de partir pra implementação das ViewModels.
+
+Seguindo a estratégia definida no documento 007-Tests, vou mockar o Dio pra simular os retornos da API.
+
+Temos dois cenários de falha em comum nos repositories:
+
+- Erro de conexão
+- Timeout
+
+Nos dois casos quero validar se o tratamento de erro está de acordo com o que defini no documento 006.
+
+AuthRepository:
+
+- Login com sucesso
+- Login com credenciais inválidas
+- Recuperação do usuário após o login
+- Recuperação do usuário sem ter feito login
+
+ProductsRepository:
+
+- Recuperar a primeira página de produtos
+- Recuperar a página seguinte
+- Recuperar produtos filtrados por categoria
+- Recuperar uma página vazia
+- Recuperar a lista de categorias
+
+Nos testes de produtos preciso validar também os parâmetros enviados nas requisições. Como o retorno do Dio é mockado, posso receber os produtos esperados mesmo que tenha implementado de forma incorreta os parâmetros de paginação, filtragem ou ordenação.
